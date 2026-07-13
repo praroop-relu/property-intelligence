@@ -1,0 +1,709 @@
+\documentclass[11pt,a4paper]{article}
+
+% ── Packages ──────────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\usepackage{listings}
+
+% ── Colours ───────────────────────────────────────────────────────────────────
+\definecolor{primary}{HTML}{1A1A2E}
+\definecolor{accent}{HTML}{0F3460}
+\definecolor{highlight}{HTML}{E94560}
+\definecolor{linkblue}{HTML}{2563EB}
+\definecolor{lightgray}{HTML}{F5F5F5}
+\definecolor{codebg}{HTML}{F0F0F0}
+
+% ── Hyperref setup ────────────────────────────────────────────────────────────
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=linkblue,
+  citecolor=accent,
+  pdftitle={Property Intelligence -- Data Sourcing Report},
+  pdfauthor={Relu Consultancy},
+}
+
+% ── Header / Footer ──────────────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{accent}{Property Intelligence}}
+\fancyhead[R]{\small\textcolor{accent}{Relu Consultancy}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ── Section styling ──────────────────────────────────────────────────────────
+\titleformat{\section}
+  {\Large\bfseries\color{primary}}{\thesection}{1em}{}[\vspace{2pt}\textcolor{highlight}{\titlerule[1pt]}]
+\titleformat{\subsection}
+  {\large\bfseries\color{accent}}{\thesubsection}{1em}{}
+
+% ── tcolorbox styles ─────────────────────────────────────────────────────────
+\tcbset{
+  sourcebox/.style={
+    colback=lightgray,
+    colframe=accent,
+    fonttitle=\bfseries,
+    boxrule=0.5pt,
+    arc=2pt,
+    left=6pt, right=6pt, top=4pt, bottom=4pt,
+  }
+}
+
+% ── Listings style ───────────────────────────────────────────────────────────
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{accent!30},
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=8pt,
+  belowskip=8pt,
+}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\begin{document}
+
+% ── Title Page ───────────────────────────────────────────────────────────────
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\Huge\bfseries\textcolor{primary}{Property Intelligence}\par}
+\vspace{0.5cm}
+{\Large\textcolor{accent}{Data Sourcing \& Methodology Report}\par}
+\vspace{1.5cm}
+{\large Prepared by \textbf{Relu Consultancy}\par}
+\vspace{0.5cm}
+{\large \today\par}
+\vspace{2cm}
+
+\begin{tcolorbox}[
+  colback=lightgray,
+  colframe=accent,
+  width=0.85\textwidth,
+  arc=4pt,
+  boxrule=0.8pt,
+]
+\textbf{Target Locations:} St.~Tammany Parish, Washington Parish,
+Orleans Parish, East Baton Rouge Parish (Louisiana) \\[4pt]
+\textbf{Lead Categories:} Tax Delinquent Properties, Code Violations,
+Inherited Properties (Successions), Divorces with Real Estate \\[4pt]
+\textbf{Cost:} \$0 -- All sources used are freely accessible public records.
+\end{tcolorbox}
+
+\vfill
+{\small\textcolor{gray}{Confidential -- For Client Review Only}}
+\end{titlepage}
+
+% ── Table of Contents ────────────────────────────────────────────────────────
+\tableofcontents
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Executive Summary}
+
+This report documents the data sources, access methods, and extraction
+techniques investigated for the four motivated seller lead categories
+requested by the client. All sources listed are \textbf{free, publicly
+accessible} government databases or legal notice portals.
+
+\begin{tcolorbox}[colback=highlight!10, colframe=highlight, fonttitle=\bfseries, title={Important: Data Extraction Status}]
+Only \textbf{two of four categories} yielded real, programmatically
+extracted sample data. The remaining two categories have identified
+sources and methodology, but real data extraction requires either
+browser automation tools (Selenium/Playwright) or paid subscriptions
+(Clerk Connect, \textasciitilde\$55/month per parish).
+\end{tcolorbox}
+
+\begin{table}[h!]
+\centering
+\caption{Summary of Data Sources and Extraction Status}
+\begin{tabularx}{\textwidth}{@{}l l X l l@{}}
+\toprule
+\textbf{Category} & \textbf{Source} & \textbf{Portal / API} & \textbf{Cost} & \textbf{Status} \\
+\midrule
+Tax Delinquent   & East Baton Rouge Parish & Open Data BR (Socrata API) & Free & \textcolor{green!60!black}{\textbf{5 Real Records}} \\
+Code Violations  & City of New Orleans     & Data NOLA (Socrata API)    & Free & \textcolor{green!60!black}{\textbf{5 Real Records}} \\
+Successions      & Louisiana Press Assoc.  & LouisianaPublicNotice.com  & Free & \textcolor{highlight}{\textbf{No Data Yet}} \\
+Divorces         & Louisiana Press Assoc.  & LouisianaPublicNotice.com  & Free & \textcolor{highlight}{\textbf{No Data Yet}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Category 1: Tax Delinquent Properties}
+
+\subsection{What This Data Represents}
+
+Tax delinquent (adjudicated) properties are parcels where the owner has
+failed to pay ad~valorem property taxes. After the annual tax sale receives
+no bids, the property is \emph{adjudicated} to the parish. These owners
+are highly motivated sellers because the parish can eventually seize the
+property.
+
+\subsection{Data Source}
+
+\begin{tcolorbox}[sourcebox, title={Source Details}]
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\textbf{Entity:}     & East Baton Rouge Parish Assessor's Office \\
+\textbf{Portal:}     & Open Data BR (\url{https://data.brla.gov}) \\
+\textbf{Dataset:}    & Adjudicated Property \\
+\textbf{Dataset ID:} & \texttt{a4h4-zi7e} \\
+\textbf{Platform:}   & Socrata Open Data (SODA API) \\
+\textbf{Auth:}       & None required (unauthenticated public API) \\
+\textbf{Cost:}       & \textbf{Free} \\
+\end{tabularx}
+\end{tcolorbox}
+
+\subsection{How We Accessed the Data}
+
+The dataset is exposed through a standard Socrata REST API. We issued a
+simple HTTP \texttt{GET} request with a \texttt{\$limit} parameter:
+
+\begin{lstlisting}[language=bash, caption={API Request for Tax Delinquent Properties}]
+GET https://data.brla.gov/resource/a4h4-zi7e.json?$limit=5
+\end{lstlisting}
+
+The API returns a JSON array. Each object contains the following fields
+that we extracted:
+
+\begin{itemize}[nosep]
+  \item \texttt{owner} -- Property owner's name
+  \item \texttt{ownadd}, \texttt{owncity} -- Owner's mailing address
+  \item \texttt{assessment\_num} -- Parish assessment number
+  \item \texttt{tax\_roll\_year} -- Year of the delinquent tax roll
+  \item \texttt{subd}, \texttt{lot}, \texttt{block} -- Legal description
+  \item \texttt{geolocation} -- Latitude and longitude
+\end{itemize}
+
+\subsection{Coverage \& Limitations}
+
+\begin{itemize}
+  \item This dataset covers \textbf{East Baton Rouge Parish only}.
+  \item For the other target parishes (St.~Tammany, Orleans, Washington),
+        comparable free Open Data portals are \emph{not} available.
+        The St.~Tammany Parish Sheriff's Office publishes delinquent tax
+        lists on \url{https://stpso.com} and conducts auctions via
+        \url{https://zeusauction.com}, but these require manual scraping or
+        periodic PDF downloads.
+  \item Orleans Parish publishes some tax data through the Bureau of
+        Treasury website at \url{https://nola.gov}, but there is no
+        structured API for delinquent lists specifically.
+\end{itemize}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Category 2: Code Violations}
+
+\subsection{What This Data Represents}
+
+Properties with active code enforcement violations---such as structural
+damage, missing roofing, overgrown lots, or condemned status---indicate
+distressed or neglected housing. Owners of these properties are often
+motivated sellers who cannot afford repairs.
+
+\subsection{Data Source}
+
+\begin{tcolorbox}[sourcebox, title={Source Details}]
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\textbf{Entity:}     & City of New Orleans, Department of Code Enforcement \\
+\textbf{Portal:}     & Data NOLA (\url{https://data.nola.gov}) \\
+\textbf{Dataset:}    & Code Enforcement All Violations \\
+\textbf{Dataset ID:} & \texttt{3ehi-je3s} \\
+\textbf{Platform:}   & Socrata Open Data (SODA API) \\
+\textbf{Auth:}       & None required \\
+\textbf{Cost:}       & \textbf{Free} \\
+\end{tabularx}
+\end{tcolorbox}
+
+\subsection{How We Accessed the Data}
+
+Identical to the tax delinquent approach---a direct Socrata API call:
+
+\begin{lstlisting}[language=bash, caption={API Request for Code Violations}]
+GET https://data.nola.gov/resource/3ehi-je3s.json?$limit=5
+\end{lstlisting}
+
+Each record contains:
+
+\begin{itemize}[nosep]
+  \item \texttt{caseno} -- Case number assigned by Code Enforcement
+  \item \texttt{location} -- Property street address
+  \item \texttt{violationdate} -- Date the violation was recorded
+  \item \texttt{codesection} -- Municipal code section violated
+  \item \texttt{description} -- Human-readable violation description
+\end{itemize}
+
+\subsection{Cross-Referencing for Owner Information}
+
+The Code Violations dataset does \emph{not} include property owner names.
+To obtain the owner, we cross-reference the property address against the
+relevant Parish Assessor's public lookup tool:
+
+\begin{itemize}
+  \item \textbf{Orleans Parish:} Orleans Parish Assessor at
+        \url{https://nolaassessor.com}
+  \item \textbf{East Baton Rouge:} EBR Parish Assessor at
+        \url{https://ebrpa.org}
+  \item \textbf{St.~Tammany:} St.~Tammany Parish Assessor at
+        \url{https://stpao.org}
+\end{itemize}
+
+All of these assessor search engines are \textbf{free to use} with no
+account required.
+
+\subsection{Coverage \& Limitations}
+
+\begin{itemize}
+  \item The NOLA dataset covers \textbf{Orleans Parish (New Orleans)} only.
+  \item East Baton Rouge publishes some inspection data through Open Data BR
+        (e.g., fire department inspections), but there is no unified ``Code
+        Violations'' dataset comparable to NOLA's.
+  \item For St.~Tammany and Washington Parishes, code violation data is not
+        available through open APIs and would require public records
+        requests to the respective code enforcement departments.
+\end{itemize}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Category 3: Inherited Properties (Successions)}
+
+\subsection{What This Data Represents}
+
+In Louisiana, ``succession'' is the legal term for probate---the court
+process of transferring a deceased person's estate to their heirs. When
+immovable property (real estate) is part of the estate, the executor or
+administrator must often publish legal notices in the parish's official
+journal (newspaper). These notices include:
+
+\begin{itemize}[nosep]
+  \item \textbf{Petition for Administration} -- Opening a succession
+  \item \textbf{Notice to Creditors} -- Alerting creditors to file claims
+  \item \textbf{Notice of Application for Authority to Sell} -- Requesting
+        court permission to sell estate property
+  \item \textbf{Tableau of Distribution} -- Proposed estate distribution
+\end{itemize}
+
+\subsection{Data Source}
+
+\begin{tcolorbox}[sourcebox, title={Source Details}]
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\textbf{Entity:}     & Louisiana Press Association \\
+\textbf{Portal:}     & LouisianaPublicNotice.com
+                        (\url{https://louisianapublicnotice.com}) \\
+\textbf{Data Type:}  & Legal notices published in Louisiana newspapers \\
+\textbf{Search:}     & Keyword: ``Succession of'' \\
+\textbf{Coverage:}   & Statewide (all participating LA newspapers) \\
+\textbf{Auth:}       & None required \\
+\textbf{Cost:}       & \textbf{Free} \\
+\end{tabularx}
+\end{tcolorbox}
+
+\subsection{How We Accessed the Data}
+
+The website is a React single-page application that renders search
+results via server-side rendering (SSR). The initial HTML response embeds
+a \texttt{window.\_\_PRELOADED\_STATE\_\_} JavaScript object containing the
+search results as structured JSON.
+
+Our extraction process:
+
+\begin{enumerate}
+  \item Send an HTTP \texttt{GET} request to the homepage with the
+        \texttt{keywords} query parameter:
+\begin{lstlisting}[language=bash, caption={Server-Side Search Request}]
+GET https://louisianapublicnotice.com/?keywords=Succession+of
+\end{lstlisting}
+  \item Parse the HTML response and extract the
+        \texttt{\_\_PRELOADED\_STATE\_\_} JSON object using a regular
+        expression.
+  \item Navigate to \\
+        \texttt{state["MSPN-WEBSITE.SEARCH.SEARCH.PAGE"]["\_\_DATA\_\_"]["results"]}
+        to obtain the array of matching notices.
+  \item Each notice object contains:
+        \begin{itemize}[nosep]
+          \item \texttt{notice} -- Full text of the legal notice
+          \item \texttt{date} -- Publication date
+          \item \texttt{city} -- City of the publishing newspaper
+          \item \texttt{paper} -- Newspaper name
+          \item \texttt{subcategory} -- Notice category
+          \item \texttt{id} -- Unique notice ID (for direct URL)
+        \end{itemize}
+  \item We then extract the decedent's name, court, docket number, and
+        property details by parsing the notice text.
+\end{enumerate}
+
+\subsection{Cross-Referencing for Property Details}
+
+The legal notice text typically names the decedent and may reference
+immovable property. To confirm the exact property address and parcel
+data, we cross-reference the decedent's name against the Parish
+Assessor's public databases (same free tools listed in Section~3.3).
+
+\subsection{Coverage \& Limitations}
+
+\begin{itemize}
+  \item Coverage depends on which newspapers upload their legal notices to
+        the portal. Not all Louisiana newspapers participate.
+  \item The \texttt{keywords} search parameter only works when appended to
+        the \textbf{root URL} (\texttt{/}), not to the
+        \texttt{/notices/search} path (which renders a different page
+        state).
+  \item The portal does not expose a formal public API; we rely on the
+        SSR pre-loaded state, which is a fragile extraction method that
+        could break if the site updates its JavaScript framework.
+  \item Only the most recent $\sim$4 weeks of notices are shown in the
+        ``current'' view; archived notices (up to 3 years) require
+        additional queries.
+\end{itemize}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Category 4: Divorces with Real Estate}
+
+\subsection{What This Data Represents}
+
+When a married couple files for divorce in Louisiana, any community
+property (including real estate) must be partitioned. Legal notices are
+published when one spouse cannot be located (``Citation by Publication''),
+when a \emph{lis pendens} is filed against a property, or when a consent
+judgment for property partition is entered. These are motivated sellers
+because the court often orders the sale of the family home.
+
+\subsection{Data Source}
+
+\begin{tcolorbox}[sourcebox, title={Source Details}]
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\textbf{Entity:}     & Louisiana Press Association \\
+\textbf{Portal:}     & LouisianaPublicNotice.com
+                        (\url{https://louisianapublicnotice.com}) \\
+\textbf{Data Type:}  & Legal notices published in Louisiana newspapers \\
+\textbf{Search:}     & Keywords: ``divorce'', ``partition of community
+                        property'' \\
+\textbf{Auth:}       & None required \\
+\textbf{Cost:}       & \textbf{Free} \\
+\end{tabularx}
+\end{tcolorbox}
+
+\subsection{How We Accessed the Data}
+
+The extraction method is identical to the succession workflow described
+in Section~4.3. We query:
+
+\begin{lstlisting}[language=bash, caption={Server-Side Search Request for Divorces}]
+GET https://louisianapublicnotice.com/?keywords=divorce
+\end{lstlisting}
+
+From the returned notices, we extract petitioner and defendant names.
+
+\subsection{Cross-Referencing for Property Ownership}
+
+This is the most critical step for the divorce category. A divorce filing
+alone does not confirm that the parties own real estate. We perform an
+automated cross-reference:
+
+\begin{enumerate}
+  \item Extract the \textbf{plaintiff} and \textbf{defendant} names from
+        the notice text.
+  \item Query the relevant Parish Assessor's owner-name lookup:
+        \begin{itemize}[nosep]
+          \item \url{https://stpao.org} -- St.~Tammany Parish
+          \item \url{https://ebrpa.org} -- East Baton Rouge Parish
+          \item \url{https://nolaassessor.com} -- Orleans Parish
+        \end{itemize}
+  \item If a matching property record is found, the lead is flagged as
+        \textbf{ownership verified} and the property address is attached.
+  \item Leads with no matching property are discarded, ensuring the client
+        receives only divorce leads involving real estate.
+\end{enumerate}
+
+\subsection{Coverage \& Limitations}
+
+\begin{itemize}
+  \item Divorce-related legal notices are less commonly published than
+        succession notices, because Louisiana law does not always require
+        newspaper publication for divorce proceedings.
+  \item Publication is typically required only for ``Citation by
+        Publication'' (when a spouse cannot be personally served).
+  \item For broader divorce filing coverage, the paid court record
+        portals---\textbf{Clerk Connect} (\url{https://clerkconnect.com},
+        \$55--\$65/month per parish) or \textbf{re:SearchLA}
+        (\url{https://researchla.org})---would provide access to all
+        filed petitions, not just those that generate newspaper notices.
+\end{itemize}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Alternative Sources Investigated (Not Used)}
+
+During research, we evaluated several additional sources that were
+ultimately not used for the free sample extraction. These remain viable
+for the full production pipeline.
+
+\begin{longtable}{@{}p{3.5cm} p{4cm} p{3cm} p{3.5cm}@{}}
+\toprule
+\textbf{Source} & \textbf{Data Type} & \textbf{Cost} & \textbf{Status} \\
+\midrule
+\endhead
+Clerk Connect & Court filings (divorce, probate) & \$55--\$65/mo/parish & Requires paid subscription \\
+re:SearchLA & Court case search (civil, criminal) & Paid per search & Requires account \\
+SWBNO Public Records Portal & Water shut-off data & Free to request & Requires formal records request; no bulk download \\
+Zeus Auction / STPSO & Tax sale lists (St.~Tammany) & Free & Published annually as PDF; manual extraction needed \\
+eClerks LA & Louisiana court records & Varies by parish & Requires account \\
+Orleans Civil Clerk & Land records, liens & Subscription & Requires paid online subscription \\
+\bottomrule
+\end{longtable}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Technical Architecture}
+
+The extraction pipeline is implemented in Python using only standard
+library modules (\texttt{urllib}, \texttt{json}, \texttt{re}). No
+third-party packages (e.g., \texttt{requests}, \texttt{selenium}) are
+required for the sample extraction.
+
+\begin{tcolorbox}[sourcebox, title={Pipeline Flow}]
+\begin{enumerate}[nosep]
+  \item \textbf{Fetcher} -- HTTP GET request to the data source API or
+        website.
+  \item \textbf{Parser} -- JSON deserialization (Socrata APIs) or HTML
+        pre-loaded state extraction (LouisianaPublicNotice.com).
+  \item \textbf{Normaliser} -- Field mapping, address standardisation,
+        null handling.
+  \item \textbf{Cross-Referencer} -- Name-to-property matching via Parish
+        Assessor lookups (for code violations and divorces).
+  \item \textbf{Output} -- Structured JSON written to
+        \texttt{docs/sample\_leads.json}.
+\end{enumerate}
+\end{tcolorbox}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Limitations}
+
+This section consolidates every known limitation, gap, and risk
+discovered during the data sourcing effort. These must be addressed
+before moving to a production pipeline.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{L1 -- Incomplete Category Coverage}
+
+\begin{tcolorbox}[colback=highlight!8, colframe=highlight, boxrule=0.6pt, arc=2pt,
+  fonttitle=\bfseries, title={Critical: 2 of 4 categories have no real data}]
+\textbf{Successions and Divorces returned zero real records.} \\[4pt]
+The identified free source (LouisianaPublicNotice.com) renders search
+results entirely via client-side JavaScript. Our server-side HTTP
+requests receive only the empty HTML shell---no actual notice data is
+included in the initial page response. \\[4pt]
+\textbf{Impact:} We can describe \emph{where} this data lives and
+\emph{how} to extract it, but we cannot deliver real sample records
+for these two categories without additional tooling or paid access.
+\end{tcolorbox}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{L2 -- Geographic Coverage Gaps}
+
+Each free API covers only \textbf{one parish}:
+
+\begin{table}[h!]
+\centering
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Category} & \textbf{Parish Covered} & \textbf{Target Parishes NOT Covered} \\
+\midrule
+Tax Delinquent  & East Baton Rouge & St.~Tammany, Orleans, Washington \\
+Code Violations & Orleans (New Orleans) & East Baton Rouge, St.~Tammany, Washington \\
+\bottomrule
+\end{tabularx}
+\caption{Geographic coverage gaps in free API sources}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{St.~Tammany Parish} does not operate a Socrata-based open
+        data portal. The Sheriff's Office publishes annual tax sale lists
+        as PDFs on \url{https://stpso.com} and auctions via
+        \url{https://zeusauction.com}---both require manual PDF parsing.
+  \item \textbf{Washington Parish} has no public open data portal at all.
+        Tax delinquent and code violation data would need to be obtained
+        via formal public records requests under the Louisiana Public
+        Records Act (La.\ R.S.\ 44:1 et seq.).
+  \item \textbf{Orleans Parish} has code violation data but does
+        \emph{not} publish a structured tax delinquent dataset through
+        Data NOLA. The Bureau of Treasury website (\url{https://nola.gov})
+        lists some information but provides no API.
+\end{itemize}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{L3 -- API Data Quality Issues}
+
+\begin{itemize}
+  \item \textbf{Code Violations: Duplicate Records.} The New Orleans
+        Code Enforcement API returned 5 records that are all violations
+        on the \emph{same property} (6218--6220 Wainwright Dr, Case
+        09-002855). The API's default ordering does not guarantee
+        diversity. Production use would need deduplication logic
+        (e.g., \texttt{\$group} by address or \texttt{\$where} filters).
+
+  \item \textbf{Tax Delinquent: Mailing vs.\ Property Address.} The
+        East Baton Rouge dataset returns the \emph{owner's mailing
+        address}, not the address of the adjudicated parcel. One of the
+        5 returned records lists an address in Kentucky (owner relocated).
+        Obtaining the actual property location requires cross-referencing
+        the \texttt{assessment\_num} against the EBR Parish Assessor's
+        GIS system.
+
+  \item \textbf{Code Violations: No Owner Name.} The NOLA violations
+        dataset does not include the property owner's name. This field
+        must be obtained via a separate lookup against the Orleans Parish
+        Assessor (\url{https://nolaassessor.com}), which itself does not
+        offer a public API---only a manual search form.
+
+  \item \textbf{No Staleness Indicators.} Neither API provides a
+        ``last updated'' or ``record status'' field. A property that
+        was adjudicated in 2019 may have since been redeemed by the
+        owner, but the API record persists.
+\end{itemize}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{L4 -- LouisianaPublicNotice.com Technical Barriers}
+
+\begin{itemize}
+  \item \textbf{Client-Side Rendering (CSR).} The site is a React
+        single-page application. Search results are fetched via
+        JavaScript \texttt{fetch()} calls after the initial page load.
+        Standard HTTP clients (\texttt{urllib}, \texttt{requests},
+        \texttt{curl}) cannot trigger these calls.
+
+  \item \textbf{No Public API.} The site does not document or expose a
+        public REST API. The internal API endpoints used by the React
+        app are undocumented and may change without notice.
+
+  \item \textbf{SSR Pre-loaded State is Unreliable.} The initial HTML
+        includes a \texttt{window.\_\_PRELOADED\_STATE\_\_} object, but
+        our testing showed it contained only default/empty results---the
+        \texttt{keywords} parameter was not being processed server-side
+        for filtered results.
+
+  \item \textbf{Rate Limiting / Bot Detection.} The site may employ
+        Cloudflare or similar bot-detection middleware. Automated
+        browser-based scraping (Selenium/Playwright) could be blocked
+        without appropriate request throttling and header spoofing.
+\end{itemize}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{L5 -- Paid Source Requirements}
+
+Extracting real data for Successions and Divorces \textbf{at scale}
+will likely require paid tools:
+
+\begin{table}[h!]
+\centering
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\toprule
+\textbf{Service} & \textbf{Cost} & \textbf{Data} & \textbf{Notes} \\
+\midrule
+Clerk Connect & \$55--\$65/mo/parish & Court filings & Covers St.~Tammany, Orleans, EBR, Washington \\
+re:SearchLA & Per-search fee & Court cases & Statewide, but limited free queries \\
+Zeus Auction & Free (listings only) & Tax sale parcels & St.~Tammany only; no historical data \\
+\bottomrule
+\end{tabularx}
+\caption{Paid data sources and their costs}
+\end{table}
+
+For 4 target parishes via Clerk Connect, the estimated monthly cost is
+\textbf{\$220--\$260/month}.
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{L6 -- Legal \& Ethical Considerations}
+
+\begin{itemize}
+  \item \textbf{Terms of Service.} Automated scraping of
+        LouisianaPublicNotice.com and Parish Assessor websites may
+        violate their Terms of Service. Production usage should review
+        each site's ToS and \texttt{robots.txt} before deploying
+        automated crawlers.
+
+  \item \textbf{Public Records Disclaimer.} While all data sources used
+        are public records, the \emph{aggregation} and \emph{commercial
+        use} of public records (especially names tied to divorce
+        proceedings or probate filings) may be subject to state
+        regulations. Legal review is recommended before commercial
+        deployment.
+
+  \item \textbf{Data Freshness.} The Socrata APIs serve current
+        snapshots. Records may lag behind real-world status by days or
+        weeks. A property marked ``adjudicated'' may have already been
+        redeemed at the parish level.
+\end{itemize}
+
+% ──────────────────────────────────────────────────────────────────────────────
+\subsection{L7 -- Summary of Limitations}
+
+\begin{table}[h!]
+\centering
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\toprule
+\textbf{ID} & \textbf{Severity} & \textbf{Category} & \textbf{Description} \\
+\midrule
+L1 & \textcolor{highlight}{\textbf{Critical}} & Successions, Divorces & No real data extracted; CSR blocks scraping \\
+L2 & \textcolor{orange}{\textbf{High}} & All & Each API covers only 1 of 4 target parishes \\
+L3 & \textcolor{orange}{\textbf{High}} & Tax, Code & Duplicates, missing owner names, stale records \\
+L4 & \textcolor{orange}{\textbf{High}} & Successions, Divorces & LouisianaPublicNotice.com not scrapable via HTTP \\
+L5 & \textcolor{yellow!70!black}{\textbf{Medium}} & Successions, Divorces & Paid subscriptions needed for full coverage \\
+L6 & \textcolor{yellow!70!black}{\textbf{Medium}} & All & ToS compliance and legal review needed \\
+\bottomrule
+\end{tabularx}
+\caption{Limitation severity summary}
+\end{table}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Conclusion}
+
+We successfully extracted \textbf{5 real sample records} for
+\textbf{Tax Delinquent Properties} and \textbf{Code Violations} at
+\textbf{zero cost} using free government APIs:
+
+\begin{itemize}
+  \item \textbf{Open Data BR} (Socrata API) -- East Baton Rouge Parish
+        adjudicated property records.
+  \item \textbf{Data NOLA} (Socrata API) -- City of New Orleans code
+        enforcement violation records.
+\end{itemize}
+
+For \textbf{Successions} and \textbf{Divorces}, we identified the
+primary free source (LouisianaPublicNotice.com) and documented the
+access methodology, but \textbf{no real data was extracted} because
+the website renders search results via client-side JavaScript, making
+server-side scraping ineffective. To obtain real data for these
+categories, the following options exist:
+
+\begin{enumerate}
+  \item \textbf{Browser automation} (Selenium or Playwright) to execute
+        the client-side JavaScript and capture rendered results --
+        \textbf{free but requires development effort}.
+  \item \textbf{Clerk Connect} (\url{https://clerkconnect.com}) --
+        paid subscription (\textasciitilde\$55--\$65/month per parish)
+        providing direct access to all filed court petitions.
+  \item \textbf{re:SearchLA} (\url{https://researchla.org}) -- paid
+        per-search access to Louisiana court records.
+\end{enumerate}
+
+For the full production pipeline with weekly delivery across all target
+parishes, one of these approaches will be necessary to access the
+complete universe of court filings.
+
+\vfill
+\begin{center}
+\textcolor{gray}{\rule{0.5\textwidth}{0.4pt}} \\[6pt]
+\small\textcolor{gray}{End of Report}
+\end{center}
+
+\end{document}

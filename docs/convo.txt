@@ -1,0 +1,47 @@
+Client : 
+ 
+I look for cheap homes but the data I use is saturated. I need fresh data pulled from the court or where ever you get it. I need information on homes that have not paid taxes, homes that have had water shut off, homes that have been inherited, recent divorces where a home was involved. What ever you can get
+
+
+Hi,
+Thanks for reaching out. You're absolutely right buying recycled lists from saturated data aggregators usually leads to dead ends and wasted outreach. To get the highest quality, unsaturated leads, we need to bypass the middlemen and build custom extraction pipelines that pull fresh records directly from the original local government sources.
+ 
+Here is exactly where we can source the specific data you're looking for:
+Tax Delinquent Homes: We can custom scrape this directly from the local County Assessor or County Treasurer's public tax roll databases, identifying properties with unpaid property taxes before they hit the broader market.
+Water Shut-offs: This data sits with municipal utility departments. If the local municipality publishes utility liens online, we can scrape those portals. If they do not, accessing this specific list usually requires filing formal public records requests with the local government, a process we can help systematize.  
+Inherited Properties (Probate): We can build a custom scraper to monitor the daily or weekly docket filings from the local County Probate Court to catch inherited properties early in the legal process.
+Recent Divorces (with real estate): We can scrape the County Family or Circuit Court filings for new divorce petitions, and then build a secondary automated workflow to cross-reference those petitioners' names against the County Property Appraiser's database. This filters out the noise and ensures you are only delivered leads that actually own property.
+Because we build custom scraping architectures rather than relying on standard third-party APIs, I need a bit more context to map out the technical requirements for this project. Could you clarify a few details?
+Target Locations: Which specific counties or cities are you targeting? Every local government uses a different website structure, so I need to audit their specific portals to evaluate the technical complexity and navigate any bot-detection platforms (like Cloudflare or reCAPTCHA) they might have in place.
+Update Frequency: How often do you want this data extracted and delivered? (e.g., daily drops or weekly summaries).
+Data Destination: Where do you want the final, cleaned data delivered? (e.g., automatically pushed to a Google Sheet, an Airtable database, or directly mapped into your CRM).
+Once I know the target counties, I can review their web infrastructure and put together a clear roadmap for your data pipeline. Let me know what areas you want to focus on first.
+
+CLient:
+ 
+Covington louisiana, Mandeville,  Slidell louisiana, New orleans louisiana, baton rouge louisiana, bogalusa louisiana
+ 
+
+Weekly data
+
+Eventually daily but I just can't afford it now
+
+And oh sorry you said counties. That's st tammany parish Washington parish, I can't remember baton rouge right now.
+
+
+Sure,
+Thanks for details also how many data you are expecting every week, based on that will share you the costing.
+
+Client : 
+ 
+Honestly it just depends on the quality
+
+Thats fine let's start with small order if you want to test, let me know how many record rows you want to get started with.
+
+
+Client:
+ 
+Hey are you able to get me a quote in the next couple hours?
+
+
+Absolutely! Before I prepare the quote, could you let me know how many rows/records you'd like to start with? That will help me provide you with an accurate estimate within the next couple of hours.

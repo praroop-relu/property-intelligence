@@ -1,0 +1,7 @@
+[project]
+name = "property-intelligence"
+version = "0.1.0"
+description = "Property Intelligence - Data Sourcing and Pipeline Analysis"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = []

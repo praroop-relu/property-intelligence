@@ -1,0 +1,115 @@
+{
+  "tax_delinquent": [
+    {
+      "lead_type": "Tax Delinquent (Adjudicated)",
+      "owner_name": "MILTON, VELMA",
+      "property_address": "677 N. 29TH ST., BATON ROUGE, LA 70802",
+      "tax_roll_year": "2023",
+      "assessment_number": "003-7724-4",
+      "subdivision": "EDEN PARK",
+      "lot": "32",
+      "block": "8",
+      "source": "East Baton Rouge Parish Assessor / Open Data BR"
+    },
+    {
+      "lead_type": "Tax Delinquent (Adjudicated)",
+      "owner_name": "LEONARD, ANGELA",
+      "property_address": "3741 BRIAR CLIFF TRACE, OWENSBORO, KY 42303",
+      "tax_roll_year": "2023",
+      "assessment_number": "009-9767-6",
+      "subdivision": "SHERWOOD FOREST",
+      "lot": "1141-A",
+      "block": "N/A",
+      "source": "East Baton Rouge Parish Assessor / Open Data BR"
+    },
+    {
+      "lead_type": "Tax Delinquent (Adjudicated)",
+      "owner_name": "MILLS, TOM",
+      "property_address": "PO BOX 501, COLFAX, LA 71417",
+      "tax_roll_year": "2023",
+      "assessment_number": "012-8493-2",
+      "subdivision": "SCOTLAND ADDITION",
+      "lot": "13",
+      "block": "11",
+      "source": "East Baton Rouge Parish Assessor / Open Data BR"
+    },
+    {
+      "lead_type": "Tax Delinquent (Adjudicated)",
+      "owner_name": "DAVIS, JANET M. BROWN",
+      "property_address": "9337 CEDAR CT, BATON ROUGE, LA 70812",
+      "tax_roll_year": "2023",
+      "assessment_number": "004-8957-3",
+      "subdivision": "ISTROUMA",
+      "lot": "24",
+      "block": "208",
+      "source": "East Baton Rouge Parish Assessor / Open Data BR"
+    },
+    {
+      "lead_type": "Tax Delinquent (Adjudicated)",
+      "owner_name": "ABBOTT & DANIELS PARTNERSHIP",
+      "property_address": "8725 W FAIRWAY DR, BATON ROUGE, LA 70809",
+      "tax_roll_year": "2023",
+      "assessment_number": "003-9070-4",
+      "subdivision": "DELMONT PLACE",
+      "lot": "38",
+      "block": "6",
+      "source": "East Baton Rouge Parish Assessor / Open Data BR"
+    }
+  ],
+  "code_violations": [
+    {
+      "lead_type": "Code Violation",
+      "owner_name": "N/A (Requires Assessor Cross-Reference)",
+      "property_address": "6218-6220 Wainwright Dr",
+      "case_number": "09-002855",
+      "violation_date": "2013-03-06",
+      "violation_code": "28-11",
+      "violation_description": "Structural members including floor joists must be maintained structurally sound.",
+      "source": "City of New Orleans Code Enforcement / Data NOLA"
+    },
+    {
+      "lead_type": "Code Violation",
+      "owner_name": "N/A (Requires Assessor Cross-Reference)",
+      "property_address": "6218-6220 Wainwright Dr",
+      "case_number": "09-002855",
+      "violation_date": "2013-03-06",
+      "violation_code": "28-11",
+      "violation_description": "Structural members including rafters must be maintained structurally sound.",
+      "source": "City of New Orleans Code Enforcement / Data NOLA"
+    },
+    {
+      "lead_type": "Code Violation",
+      "owner_name": "N/A (Requires Assessor Cross-Reference)",
+      "property_address": "6218-6220 Wainwright Dr",
+      "case_number": "09-002855",
+      "violation_date": "2013-03-06",
+      "violation_code": "28-11",
+      "violation_description": "Structural members including studs must be maintained structurally sound.",
+      "source": "City of New Orleans Code Enforcement / Data NOLA"
+    },
+    {
+      "lead_type": "Code Violation",
+      "owner_name": "N/A (Requires Assessor Cross-Reference)",
+      "property_address": "6218-6220 Wainwright Dr",
+      "case_number": "09-002855",
+      "violation_date": "2013-03-06",
+      "violation_code": "28-11",
+      "violation_description": "Structural members shall be maintained structurally sound, free from deterioration, and must be capable of supporting the imposed dead and live loads.",
+      "source": "City of New Orleans Code Enforcement / Data NOLA"
+    },
+    {
+      "lead_type": "Code Violation",
+      "owner_name": "N/A (Requires Assessor Cross-Reference)",
+      "property_address": "6218-6220 Wainwright Dr",
+      "case_number": "09-002855",
+      "violation_date": "2013-03-06",
+      "violation_code": "28-13",
+      "violation_description": "Exterior walls must be free from holes, breaks, and loose or rotting materials, and must be maintained weatherproof and properly surface coated where required.",
+      "source": "City of New Orleans Code Enforcement / Data NOLA"
+    }
+  ],
+  "successions": [],
+  "successions_note": "NO DATA — LouisianaPublicNotice.com search is client-side JavaScript only; server-side scraping returned 0 results. Requires either a browser automation tool (Selenium/Playwright) or a paid Clerk Connect subscription (~$55/month per parish) to extract real succession filings.",
+  "divorces": [],
+  "divorces_note": "NO DATA — Same limitation as successions. Divorce filings require paid access to Clerk Connect or re:SearchLA, or browser-based scraping of LouisianaPublicNotice.com."
+}
